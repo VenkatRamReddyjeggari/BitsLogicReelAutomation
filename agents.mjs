@@ -176,7 +176,7 @@ export function style(s) {
 export async function video(s) {
   const S = readJSON(scriptsPath(), {});
   if (!s.episode) {
-    const n = Math.max(...Object.keys(S).map((k) => +k.slice(1))) + 1;
+    const n = Math.max(0, ...Object.keys(S).map((k) => +k.slice(1)).filter(Number.isFinite)) + 1;
     s.episode = "e" + String(n).padStart(2, "0");
   }
   S[s.episode] = { slug: s.script.slug, title: s.script.title, lines: s.script.lines };

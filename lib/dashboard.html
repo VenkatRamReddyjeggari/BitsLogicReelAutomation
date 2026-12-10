@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="token" content="{{TOKEN}}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitsnlogic Agent</title>
@@ -86,6 +87,7 @@ h1{white-space:nowrap}
 <aside id="drawer"><div class="hd"><span class="ic" id="dr-ic"></span><h2 id="dr-t"></h2><button id="dr-x">✕</button></div><div class="bd" id="dr-b"></div></aside>
 <div id="log"></div>
 <script>
+const TOKEN=document.querySelector('meta[name=token]').content;const POST={method:"POST",headers:{"X-Token":TOKEN}};
 // ---- graph layout (same shape as the reel: daily lane, video lane, learning loop) ----
 const N = [
   {id:"trigger", x:40,  y:120, t:"Every day, 6 AM", ic:"⏰", kind:"trigger", d:""},
@@ -236,7 +238,7 @@ async function poll(){try{S=await (await fetch("/api/state"+(pinnedDate?"?date="
 document.getElementById("date").onchange=e=>{pinnedDate=e.target.value===S.runs.at(-1)?null:e.target.value;poll()};
 for(const c of["plan","run","tick"])document.getElementById("b-"+c).onclick=async()=>{
   if(c==="run"&&!confirm("Start the full pipeline? The video step uses the most Claude usage (about 20-40 min)."))return;
-  await fetch("/api/cmd?c="+c,{method:"POST"});setTimeout(poll,800)};
+  await fetch("/api/cmd?c="+c,POST);setTimeout(poll,800)};
 
 // ---- drawer ----
 const D=document.getElementById("drawer");let lastHTML="";
@@ -274,7 +276,7 @@ function fill(id,refresh){
   }
   if(refresh&&h===lastHTML)return; // don't reset a playing video every poll
   lastHTML=h;document.getElementById("dr-b").innerHTML=h;
-  const a=document.getElementById("appr");if(a)a.onclick=async()=>{await fetch("/api/approve?ep="+r.episode,{method:"POST"});await fetch("/api/cmd?c=tick",{method:"POST"});poll()};
+  const a=document.getElementById("appr");if(a)a.onclick=async()=>{await fetch("/api/approve?ep="+r.episode,POST);await fetch("/api/cmd?c=tick",POST);poll()};
 }
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 fit();poll();setInterval(poll,2000);

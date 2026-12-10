@@ -143,7 +143,7 @@ Edit `.env` with your optional credentials (never commit `.env` or `data/`):
 | `node agent.mjs approve <eNN>` | Approve an episode |
 | `node agent.mjs edit <eNN> "note"` | Request a change to an episode |
 | `node agent.mjs tick` | Publish approved videos, process replies, and run 3-day analytics |
-| `node agent.mjs schedule` | Register Windows Task Scheduler jobs (`06:00` daily run + 30-min `tick`) |
+| `node agent.mjs schedule` | Register the `06:00` daily run + 30-min `tick` (launchd on macOS, Task Scheduler on Windows, crontab lines on Linux) |
 
 ---
 
@@ -161,6 +161,7 @@ Edit `.env` with your optional credentials (never commit `.env` or `data/`):
 ├── lib/
 │   ├── dashboard.html         # Live node-graph UI
 │   ├── dashboard.mjs          # Local dashboard HTTP server (port 4777)
+│   ├── os.mjs                 # Open URLs, schedule jobs (macOS / Windows / Linux)
 │   ├── llm.mjs                # Headless Claude Code CLI wrapper
 │   ├── store.mjs              # JSON state store (data/runs, hook-bank, lessons, etc.)
 │   ├── approval.mjs           # Local file-based approval & edit handler

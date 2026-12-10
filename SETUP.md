@@ -36,7 +36,7 @@ days later it judges the video and learns from it.
    - then run `node agent.mjs login` and sign in with the Bitsnlogic account
 3. **Approval**: watch the video, then run `node agent.mjs approve e41` (or `node agent.mjs edit e41 "change"`).
 4. **Niche channels (optional)**: `config.json` → `research.channels` for channels it should always check, and `research.searches` for what it searches. Channels it discovers go into `data/discovered-channels.json`. Set `"keep": false` on one to drop it. Set `research.showBrowser: true` to watch it browse.
-5. **Schedule**: `node agent.mjs schedule` adds two Windows tasks: the daily run at 06:00 and a tick every 30 minutes. The PC has to be on (or asleep with wake timers allowed).
+5. **Schedule**: `node agent.mjs schedule` registers the daily run at 06:00 and a tick every 30 minutes: launchd agents on macOS, Task Scheduler on Windows, and on Linux it prints the crontab lines to add. The computer has to be on at those times.
 
 ## Commands
 
