@@ -19,7 +19,7 @@ days later it judges the video and learns from it.
 | 7 | Video | Claude Code builds `eNN` in tech-shorts: voice, music, scenes, contact sheet | – |
 | 8 | Frame check | A fresh Claude looks at the contact sheet, fixes broken scenes, then renders the MP4 | – |
 | 9 | Cover + caption | Title, description, tags, pinned comment, and a cover still taken from the best line | – |
-| 10 | Approval | Sends you the video on Telegram with Approve / Edit. If you reply with an edit, it applies the edit and re-renders | Telegram (optional) |
+| 10 | Approval | Writes data/approvals/<ep>.txt. You run `approve <eNN>` or `edit <eNN> "change"`; an edit is applied and re-rendered | None |
 | 11 | Publish | Uploads to YouTube scheduled for `postTime`. YouTube makes it public at that time | YouTube login |
 | 12 | Reply | Drafts (or posts) replies in your voice. A comment with the keyword gets the guide link | YouTube login |
 | 13 | Analytics | Checks each video after 3 days: views, shares, likes, subs gained, compared with your normal | YouTube login |
@@ -34,11 +34,9 @@ days later it judges the video and learns from it.
    - OAuth consent screen: External, add yourself as a **test user**
    - Credentials → **OAuth client ID → Desktop app**, which gives `YT_CLIENT_ID` and `YT_CLIENT_SECRET`
    - then run `node agent.mjs login` and sign in with the Bitsnlogic account
-3. **Telegram (optional)**: message @BotFather, send `/newbot`, and put the token in `.env`.
-   Send your bot any message, then run `node agent.mjs telegram-id` and put the ID in `.env`.
-   Without Telegram, approve with `node agent.mjs approve e41`.
+3. **Approval**: watch the video, then run `node agent.mjs approve e41` (or `node agent.mjs edit e41 "change"`).
 4. **Niche channels (optional)**: `config.json` → `research.channels` for channels it should always check, and `research.searches` for what it searches. Channels it discovers go into `data/discovered-channels.json`. Set `"keep": false` on one to drop it. Set `research.showBrowser: true` to watch it browse.
-5. **Schedule**: `node agent.mjs schedule` adds two Windows tasks: the daily run at 06:00 and a tick every 30 minutes. The PC has to be on (or asleep with wake timers allowed).
+5. **Schedule**: `node agent.mjs schedule` registers the daily run at 06:00 and a tick every 30 minutes: launchd agents on macOS, Task Scheduler on Windows, and on Linux it prints the crontab lines to add. The computer has to be on at those times.
 
 ## Commands
 
@@ -48,7 +46,7 @@ node agent.mjs status        what's connected, last run log
 node agent.mjs plan          research → fact-checked script only (cheap, ~$0.20)
 node agent.mjs run           full pipeline (resumes if a step failed)
 node agent.mjs step video    re-run one agent on today's run
-node agent.mjs approve e41   approve without Telegram
+node agent.mjs approve e41   approve an episode
 node agent.mjs tick          publish if approved + replies + analytics
 ```
 

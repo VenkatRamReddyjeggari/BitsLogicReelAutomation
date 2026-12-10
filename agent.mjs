@@ -4,20 +4,28 @@
 //   node agent.mjs tick             every 30 min: approval -> publish, replies, analytics
 //   node agent.mjs step <name>      run one agent on today's run (research hooks strategy script factcheck style video framecheck cover approval publish)
 //   node agent.mjs plan             only research -> fact-checked script, no video (cheap test)
-//   node agent.mjs approve <eNN>    approve without Telegram
-//   node agent.mjs replies | analytics | seed | status | login | telegram-id | schedule
+//   node agent.mjs approve <eNN>    approve an episode
+//   node agent.mjs edit <eNN> "..." ask for a change; it is applied and re-rendered
+//   node agent.mjs replies | analytics | seed | status | login | schedule
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import * as A from "./agents.mjs";
-import { runState, cfg, ROOT, contentMap, hookBank, lessons, posted, allRuns, currentRunId, newRunId } from "./lib/store.mjs";
+import { runState, lockRun, cfg, ROOT, contentMap, hookBank, lessons, posted, allRuns, currentRunId, newRunId } from "./lib/store.mjs";
 import { work, costSoFar } from "./lib/llm.mjs";
 import * as yt from "./lib/youtube.mjs";
-import * as tg from "./lib/telegram.mjs";
+import * as tg from "./lib/approval.mjs";
+import { schedule } from "./lib/os.mjs";
 
 const PIPE = ["research", "hooks", "strategy", "script", "factcheck", "style", "video", "framecheck", "cover", "approval", "publish"];
 const PLAN = PIPE.slice(0, 6);
 
 async function pipeline(steps, id = currentRunId()) {
+  const unlock = lockRun(id);
+  if (!unlock) { console.log(`Run ${id} is busy in another process, skipping.`); return runState(id); }
+  try { return await pipelineLocked(steps, id); } finally { unlock(); }
+}
+
+async function pipelineLocked(steps, id) {
   const s = runState(id);
   if (!contentMap.get().length) A.seed();
   console.log(`Run ${s.date}${s.done.length ? " (resuming after " + s.done.at(-1) + ")" : ""}`);
@@ -72,9 +80,12 @@ switch (cmd) {
     break;
   }
   case "step": {
-    const s = runState(currentRunId()); s.current = arg; s.failed = null; s.save();
+    const id = currentRunId(), unlock = lockRun(id);
+    if (!unlock) { console.log(`Run ${id} is busy in another process.`); process.exitCode = 1; break; }
+    const s = runState(id); s.current = arg; s.failed = null; s.save();
     try { await A[arg](s); s.current = null; s.mark(arg); }
     catch (e) { s.current = null; s.failed = arg; s.note(`${arg} FAILED: ${e.message}`); process.exitCode = 1; }
+    finally { unlock(); }
     break;
   }
   case "dashboard": (await import("./lib/dashboard.mjs")).serve(Number(arg) || 4777); break;
@@ -83,28 +94,16 @@ switch (cmd) {
   case "analytics": await A.analytics(); break;
   case "seed": A.seed(); break;
   case "login": await yt.login(); break;
-  case "telegram-id": {
-    const r = await (await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/getUpdates`)).json();
-    const ids = [...new Set((r.result || []).map((u) => u.message?.chat?.id).filter(Boolean))];
-    console.log(ids.length ? "Put this in .env as TELEGRAM_CHAT_ID=" + ids[0] : "Send your bot any message on Telegram first, then run this again.");
-    break;
-  }
+  case "edit": tg.requestEdit(arg, process.argv.slice(4).join(" ")); console.log(`Edit requested for ${arg}. The next tick (or: node agent.mjs tick) will apply it.`); break;
   case "status": {
     const m = contentMap.get();
     console.log(`Hook bank: ${hookBank.get().length} | Content map: ${m.length} (${m.filter((x) => x.status === "proven").length} proven, ${m.filter((x) => x.status === "made").length} made) | Lessons: ${lessons.get().length} | Posted by agent: ${posted.get().length}`);
-    console.log(`Keys: YouTube API ${yt.hasKey() ? "yes" : "NO"} | YouTube login ${yt.hasOAuth() ? "yes" : "NO"} | Telegram ${tg.hasTelegram() ? "yes" : "NO"}`);
+    console.log(`Keys: YouTube API ${yt.hasKey() ? "yes" : "NO"} | YouTube login ${yt.hasOAuth() ? "yes" : "NO"}`);
     const last = allRuns().at(-1);
     if (last) { const s = runState(last.replace(".json", "")); console.log(`Last run ${s.date}: done ${s.done.join(" > ") || "-"}\n` + s.log.slice(-8).join("\n")); }
     break;
   }
-  case "schedule": {
-    const node = process.execPath, here = resolve(ROOT, "agent.mjs");
-    const mk = (name, sched, sub) => execFileSync("schtasks", ["/Create", "/F", "/TN", name, "/TR", `cmd /c cd /d "${ROOT}" && "${node}" "${here}" ${sub} >> "${ROOT}\\data\\agent.log" 2>&1`, ...sched], { stdio: "inherit" });
-    mk("Bitsnlogic Agent Daily", ["/SC", "DAILY", "/ST", "06:00"], "run");
-    mk("Bitsnlogic Agent Tick", ["/SC", "MINUTE", "/MO", "30"], "tick");
-    console.log("Scheduled: daily run at 06:00, tick every 30 min. Log: data/agent.log. Remove with: schtasks /Delete /TN \"Bitsnlogic Agent Daily\" /F");
-    break;
-  }
+  case "schedule": schedule(ROOT); break;
   default: console.log(readFileSyncHelp());
 }
-function readFileSyncHelp() { return "Commands: run | plan | tick | dashboard | step <name> | approve <eNN> | replies | analytics | seed | status | login | telegram-id | schedule"; }
+function readFileSyncHelp() { return "Commands: run | plan | tick | dashboard | step <name> | approve <eNN> | edit <eNN> <note> | replies | analytics | seed | status | login | schedule"; }
