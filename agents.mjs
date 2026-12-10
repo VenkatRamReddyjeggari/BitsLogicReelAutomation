@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { ask, work } from "./lib/llm.mjs";
 import { cfg, ROOT, DATA, hookBank, contentMap, lessons, posted, readJSON, writeJSON } from "./lib/store.mjs";
 import * as yt from "./lib/youtube.mjs";
-import * as tg from "./lib/telegram.mjs";
+import * as tg from "./lib/approval.mjs";
 
 const prompt = (name, vars) =>
   readFileSync(join(ROOT, "prompts", name + ".md"), "utf8").replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");

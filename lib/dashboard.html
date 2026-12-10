@@ -75,7 +75,6 @@ h1{white-space:nowrap}
   <span class="pill on" id="k-br">Browser research</span>
   <span class="pill" id="k-yt">YouTube API</span>
   <span class="pill" id="k-login">YouTube login</span>
-  <span class="pill" id="k-tg">Telegram</span>
   <span class="sp"></span>
   <select id="date" title="Daily run"></select>
   <button id="b-plan" title="Research → fact-checked script (cheap)">Plan</button>
@@ -102,7 +101,7 @@ const N = [
   {id:"video",   x:1030,y:400, t:"Video agent", ic:"🎬", ai:1, d:"Voice, music, scenes, captions"},
   {id:"framecheck",x:770,y:400,t:"Frame check", ic:"🖼️", ai:1, d:"Spots broken frames, fixes, renders"},
   {id:"cover",   x:510, y:400, t:"Cover + caption", ic:"🏷️", ai:1, d:"Best frame, title, tags"},
-  {id:"approval",x:250, y:400, t:"You tap yes", ic:"📱", d:"Telegram Approve / Edit"},
+  {id:"approval",x:250, y:400, t:"You tap yes", ic:"📱", d:"Approve / Edit locally"},
   {id:"publish", x:40,  y:560, t:"Post", ic:"🚀", d:"Scheduled YouTube upload"},
   {id:"reply",   x:300, y:640, t:"Reply agent", ic:"💬", ai:1, d:"Answers comments in your voice"},
   {id:"analytics",x:560,y:560, t:"Analytics agent", ic:"📊", ai:1, d:"After 3 days: views, shares, subs"},
@@ -224,7 +223,7 @@ function render(){
     el.classList.toggle("sel",sel===n.id);}
   drawWires(st);
   const k=(id,on)=>{const e=document.getElementById(id);e.classList.toggle("on",on);e.classList.toggle("off",!on)};
-  k("k-yt",S.keys.youtubeKey);k("k-login",S.keys.youtubeLogin);k("k-tg",S.keys.telegram);
+  k("k-yt",S.keys.youtubeKey);k("k-login",S.keys.youtubeLogin);
   const ds=document.getElementById("date");const opts=[...S.runs].reverse();
   if(ds.options.length!==opts.length)ds.innerHTML=opts.map(d=>`<option>${d}</option>`).join("");ds.value=S.date;
   const L=document.getElementById("log"),atBottom=L.scrollTop+L.clientHeight>=L.scrollHeight-10;

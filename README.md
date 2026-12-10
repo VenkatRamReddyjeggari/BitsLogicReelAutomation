@@ -4,7 +4,7 @@
 
 <br/>
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=720&lines=Research+Outliers+%E2%86%92+Extract+Hooks+%E2%86%92+Write+%26+Fact-Check+Script;Build+Video+%E2%86%92+Inspect+Frames+%E2%86%92+Approve+on+Telegram;Schedule+YouTube+Shorts+%E2%86%92+Reply+%E2%86%92+Learn+from+Analytics)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=720&lines=Research+Outliers+%E2%86%92+Extract+Hooks+%E2%86%92+Write+%26+Fact-Check+Script;Build+Video+%E2%86%92+Inspect+Frames+%E2%86%92+Approve+Locally;Schedule+YouTube+Shorts+%E2%86%92+Reply+%E2%86%92+Learn+from+Analytics)](https://git.io/typing-svg)
 
 <br/>
 
@@ -12,7 +12,6 @@
 ![Claude Code](https://img.shields.io/badge/Claude_Code-Headless_CLI-6366F1?style=for-the-badge&logo=anthropic&logoColor=white)
 ![Playwright MCP](https://img.shields.io/badge/Playwright-MCP_Browser-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
 ![YouTube API](https://img.shields.io/badge/YouTube-Data_%26_Analytics_API-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
-![Telegram](https://img.shields.io/badge/Telegram-Approval_Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)
 
 </div>
 
@@ -61,7 +60,7 @@ flowchart TD
     ST --> V1
 
     subgraph Gate ["4. Human Approval & Publish"]
-        A1["10. Approval Agent<br/>Sends video/cover to Telegram<br/>(or local data/approvals/)"]
+        A1["10. Approval Agent<br/>Writes data/approvals/&lt;ep&gt;.txt<br/>You run approve or edit"]
         A2{"Creator Decision"}
         A3["Apply Edit & Re-render MP4"]
         P1["11. Publish Agent<br/>Uploads & schedules on YouTube<br/>at configured postTime"]
@@ -100,7 +99,7 @@ flowchart TD
 | 7 | **Video** | Invokes Claude Code in `../tech-shorts` to generate voice, music, scenes, and a contact sheet. | `../tech-shorts` |
 | 8 | **Frame Check** | Uses a fresh Claude session to inspect the contact sheet, repair broken scenes, and render the MP4. | `../tech-shorts` |
 | 9 | **Cover & Caption** | Creates the title, description, tags, pinned comment, and extracts a cover image. | Claude Code CLI |
-| 10 | **Approval** | Sends the video/cover to Telegram with **Approve / Edit** buttons (falls back to `data/approvals/<ep>.txt`). | Telegram (optional) |
+| 10 | **Approval** | Writes `data/approvals/<ep>.txt` and waits. `node agent.mjs approve <eNN>` approves; `node agent.mjs edit <eNN> "change"` requests a change that is applied and re-rendered. | None |
 | 11 | **Publish** | Uploads the Short to YouTube scheduled for `publish.postTime`. | YouTube OAuth |
 | 12 | **Reply** | Drafts (or auto-posts) comment replies in your voice; keyword comments receive your `guideLink`. | YouTube OAuth |
 | 13 | **Analytics** | Evaluates views, likes, shares, and subs gained 3 days after posting vs. your channel average. | YouTube OAuth |
@@ -129,10 +128,6 @@ Edit `.env` with your optional credentials (never commit `.env` or `data/`):
   ```bash
   node agent.mjs login
   ```
-- **Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`):** Create a bot with `@BotFather`, send it a message, and run:
-  ```bash
-  node agent.mjs telegram-id
-  ```
 
 ---
 
@@ -141,11 +136,12 @@ Edit `.env` with your optional credentials (never commit `.env` or `data/`):
 | Command | Description |
 |---------|-------------|
 | `node agent.mjs dashboard` | Launch the live node-graph dashboard at `http://127.0.0.1:4777` |
-| `node agent.mjs status` | Check connected keys, OAuth/Telegram status, and last run log |
+| `node agent.mjs status` | Check connected keys, OAuth status, and last run log |
 | `node agent.mjs plan` | Run `research` → `style` only (no video render; fast & cheap test) |
 | `node agent.mjs run` | Run the full pipeline (automatically resumes if interrupted) |
 | `node agent.mjs step <name>` | Re-run a single stage (`research`, `script`, `video`, `framecheck`, `cover`, `publish`, etc.) |
-| `node agent.mjs approve <eNN>` | Approve an episode locally without Telegram |
+| `node agent.mjs approve <eNN>` | Approve an episode |
+| `node agent.mjs edit <eNN> "note"` | Request a change to an episode |
 | `node agent.mjs tick` | Publish approved videos, process replies, and run 3-day analytics |
 | `node agent.mjs schedule` | Register Windows Task Scheduler jobs (`06:00` daily run + 30-min `tick`) |
 
@@ -167,7 +163,7 @@ Edit `.env` with your optional credentials (never commit `.env` or `data/`):
 │   ├── dashboard.mjs          # Local dashboard HTTP server (port 4777)
 │   ├── llm.mjs                # Headless Claude Code CLI wrapper
 │   ├── store.mjs              # JSON state store (data/runs, hook-bank, lessons, etc.)
-│   ├── telegram.mjs           # Telegram Bot approval & edit handler
+│   ├── approval.mjs           # Local file-based approval & edit handler
 │   └── youtube.mjs            # YouTube Data API v3, OAuth & Analytics client
 └── prompts/                   # Editable markdown prompts for each agent
     ├── caption.md
